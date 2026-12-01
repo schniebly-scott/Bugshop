@@ -9,3 +9,7 @@ minimumReleaseAge: 20160
 allowBuilds:
   # Optional native speed-up for msgpackr (used by Colyseus); msgpackr falls back to pure JS.
   msgpackr-extract: false
+
+# ws < 8.23.0: GHSA-37g9-w4hg-h9qr (pong memory DoS). Comes via Colyseus; drop once it ships a fixed ws.
+overrides:
+  ws: 8.23.0
