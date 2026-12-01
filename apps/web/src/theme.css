@@ -406,7 +406,10 @@ button.armed { color: #fff; background: var(--danger); border-color: #7c2c1c; bo
 .home-link:hover { background: var(--parchment-0); }
 
 /* ---------- account: header chip, sign-in card ---------- */
-.header-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; }
+.header-row { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.discord-button { min-height: 32px; padding: 4px 12px; font-size: 0.88rem; color: #fff; background: #5865f2; border-color: #3c45a5; }
+.discord-icon { width: 1.25em; height: 1em; }
 .account-chip {
   display: flex;
   align-items: center;
@@ -872,7 +875,6 @@ cg-board square.check {
 .hero { text-align: center; }
 .hero h2 { margin: 6px 0 4px; font: 700 clamp(1.7rem, 4.5vw, 2.4rem)/1.15 var(--serif); color: var(--title); }
 .hero > p { margin: 0 auto; max-width: 52ch; font-size: 1.05rem; color: var(--text-soft); }
-.discord-button { margin-top: 12px; color: #fff; background: #5865f2; border-color: #3c45a5; }
 .how { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0 22px; padding: 0; text-align: left; }
 .how li {
   display: grid;

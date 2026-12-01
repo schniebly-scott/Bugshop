@@ -11,8 +11,11 @@ import { AccountPage } from './components/AccountPage';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { AnnouncementBanner } from './components/AnnouncementBanner';
 import { FeedbackButton } from './components/FeedbackButton';
+import { DiscordIcon } from './components/icons';
 import { redactUrl } from './support';
 import { linkTo, parseRoute, usePath } from './router';
+
+const DISCORD_URL = 'https://discord.gg/GBefbmqgDB';
 
 export function App() {
   const route = parseRoute(usePath());
@@ -28,12 +31,20 @@ export function App() {
           </a>
         </h1>
         <div className="header-right">
-          {route.page !== 'home' && (
-            <a className="home-link" href="/" onClick={linkTo('/')}>
-              ← Back to camp
+          <div className="header-row">
+            {route.page !== 'home' && (
+              <a className="home-link" href="/" onClick={linkTo('/')}>
+                ← Back to camp
+              </a>
+            )}
+            <AccountChip />
+          </div>
+          {route.page === 'home' && (
+            <a className="button discord-button" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+              <DiscordIcon />
+              Join the Discord
             </a>
           )}
-          <AccountChip />
         </div>
       </header>
       <AnnouncementBanner />

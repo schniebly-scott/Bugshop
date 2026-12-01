@@ -35,9 +35,6 @@ export function HomePage() {
       <section className="hero">
         <h2>BugShop Chess</h2>
         <p>A variant of chess inspired Bughouse and shopping. Your opponent's thinking time gives you more pieces.</p>
-        <a className="button discord-button" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
-          Join the Discord
-        </a>
       </section>
 
       <ol className="how">
@@ -111,7 +108,6 @@ export function HomePage() {
   );
 }
 
-const DISCORD_URL = 'https://discord.gg/GBefbmqgDB';
 const DONATE_URL = parseDonateUrl(import.meta.env.VITE_DONATE_URL);
 
 /** Donation spot: the site is free, the server is not. Hidden until a donation link is configured. */
