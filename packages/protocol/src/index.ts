@@ -160,7 +160,16 @@ export const ApiPath = {
   leaderboard: '/api/leaderboard',
   /** GET: the site-wide banner message ({@link AnnouncementReply}). Public, no session needed. */
   announcement: '/api/announcement',
+  /** POST {@link FeedbackRequest}: send feedback to the maintainer. Signed-in accounts only. */
+  feedback: '/api/feedback',
 } as const;
+
+/** Longest feedback message, in characters. */
+export const FEEDBACK_MAX_LENGTH = 2000;
+
+export interface FeedbackRequest {
+  message: string;
+}
 
 /** Longest banner message, in characters. */
 export const ANNOUNCEMENT_MAX_LENGTH = 280;

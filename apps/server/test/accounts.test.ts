@@ -139,6 +139,21 @@ describe('account endpoints', () => {
     expect(await choose({ handle: 'Midge' })).toEqual([409, 'already-set']);
   });
 
+  it('accepts feedback from signed-in accounts only, validated and rate limited', async () => {
+    const send = async (body: unknown, headers: Record<string, string> = { Cookie: wasp.cookie }) => {
+      const r = await postJson(`${ENDPOINT}${ApiPath.feedback}`, body, headers);
+      return [r.status, ((await r.json()) as { error?: string }).error];
+    };
+    expect(await send({ message: 'hi' }, {})).toEqual([401, 'signed-out']);
+    expect(await send({ message: 'hi' }, { Cookie: wasp.cookie, Origin: 'https://evil.example' })).toEqual([403, 'forbidden']);
+    expect(await send({ message: 'The shop is great' })).toEqual([200, undefined]);
+    for (const bad of [{ message: '   ' }, { message: 'x'.repeat(2001) }, { message: 'hi', extra: 1 }, 'hi']) {
+      expect(await send(bad)).toEqual([400, 'invalid']);
+    }
+    // Every try counts, invalid ones too: 5 per hour in all.
+    expect(await send({ message: 'Love the bugs' })).toEqual([429, 'slow-down']);
+  });
+
   it('does not accept the wrong password', async () => {
     const bad = await postJson(`${ENDPOINT}${ApiPath.auth}/sign-in/email`, { email: moth.email, password: 'wrong password!!' });
     expect(bad.status).toBe(401);

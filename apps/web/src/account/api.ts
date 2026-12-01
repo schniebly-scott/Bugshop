@@ -181,6 +181,16 @@ export const api = {
     return fail('unknown');
   },
 
+  /** Send feedback to the maintainer (signed-in accounts only). */
+  async sendFeedback(message: string): Promise<Result> {
+    const res = await call(ApiPath.feedback, { message });
+    if (!res) return fail('network');
+    if (res.ok) return ok(undefined);
+    if (res.status === 429) return fail('slow-down');
+    if (res.status === 401) return fail('reauth-required');
+    return fail('unknown');
+  },
+
   async chooseName(handle: string): Promise<Result<AccountInfo>> {
     if (!HANDLE_PATTERN.test(handle)) return fail('invalid-name');
     const res = await call(ApiPath.profile, { handle });

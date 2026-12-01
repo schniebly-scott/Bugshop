@@ -41,6 +41,14 @@ CREATE TABLE IF NOT EXISTS game_result (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS game_result_white ON game_result (white_id, finished_at);
 CREATE INDEX IF NOT EXISTS game_result_black ON game_result (black_id, finished_at);
+
+CREATE TABLE IF NOT EXISTS feedback (
+  id         INTEGER PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  message    TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS feedback_user ON feedback (user_id);
 `;
 
 /** Open (and create if needed) the database file. `:memory:` is used by tests. */
@@ -75,6 +83,8 @@ export class PlayerStore {
   private readonly unlinkWhite;
   private readonly unlinkBlack;
   private readonly topPlayers;
+  private readonly insertFeedback;
+  private readonly deleteFeedback;
   /** Last leaderboard read, dropped whenever a rating changes or an account is deleted. */
   private leaderboardCache: { key: string; rows: LeaderboardEntry[] } | undefined;
 
@@ -96,6 +106,8 @@ export class PlayerStore {
     this.deletePlayer = db.prepare('DELETE FROM player WHERE user_id = ?');
     this.unlinkWhite = db.prepare(`UPDATE game_result SET white_id = '${DELETED_PLAYER}' WHERE white_id = ?`);
     this.unlinkBlack = db.prepare(`UPDATE game_result SET black_id = '${DELETED_PLAYER}' WHERE black_id = ?`);
+    this.insertFeedback = db.prepare('INSERT INTO feedback (user_id, message, created_at) VALUES (?, ?, ?)');
+    this.deleteFeedback = db.prepare('DELETE FROM feedback WHERE user_id = ?');
     this.topPlayers = db.prepare(
       'SELECT handle AS name, rating, games FROM player WHERE games >= ? ORDER BY rating DESC, games DESC, handle_key ASC LIMIT ?',
     );
@@ -122,7 +134,7 @@ export class PlayerStore {
   /**
    * Remove an account's Bugshop data when the account is deleted: the player
    * profile goes, and its finished games stay in opponents' histories but no
-   * longer point at the account. Atomic: all of it or none of it.
+   * longer point at the account. Feedback it sent is deleted. Atomic: all of it or none of it.
    */
   deleteAccountData(userId: string): void {
     this.db.exec('BEGIN IMMEDIATE');
@@ -130,12 +142,18 @@ export class PlayerStore {
       this.deletePlayer.run(userId);
       this.unlinkWhite.run(userId);
       this.unlinkBlack.run(userId);
+      this.deleteFeedback.run(userId);
       this.db.exec('COMMIT');
       this.leaderboardCache = undefined; // a deleted player must not linger on the leaderboard
     } catch (e) {
       this.db.exec('ROLLBACK');
       throw e;
     }
+  }
+
+  /** Store feedback for the maintainer (read only by the private admin dashboard). */
+  addFeedback(userId: string, message: string, now: number): void {
+    this.insertFeedback.run(userId, message, now);
   }
 
   get(userId: string): PlayerRow | undefined {

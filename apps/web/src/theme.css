@@ -872,6 +872,7 @@ cg-board square.check {
 .hero { text-align: center; }
 .hero h2 { margin: 6px 0 4px; font: 700 clamp(1.7rem, 4.5vw, 2.4rem)/1.15 var(--serif); color: var(--title); }
 .hero > p { margin: 0 auto; max-width: 52ch; font-size: 1.05rem; color: var(--text-soft); }
+.discord-button { margin-top: 12px; color: #fff; background: #5865f2; border-color: #3c45a5; }
 .how { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0 22px; padding: 0; text-align: left; }
 .how li {
   display: grid;
@@ -1352,3 +1353,30 @@ button.danger:disabled { opacity: 0.5; }
 .delete-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .account-link { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
 .account-link:hover .account-name { text-decoration: underline; }
+
+/* ---------- feedback: a floating button, bottom right ---------- */
+.feedback { position: fixed; right: 16px; bottom: 16px; z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.feedback-toggle { box-shadow: var(--shadow); }
+.feedback-panel {
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px 16px;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--parchment-1), var(--parchment-2));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.feedback-panel h3 { margin: 0 0 8px; font: 700 1.1rem var(--serif); }
+.feedback-panel p { margin: 0 0 8px; }
+.feedback-panel form { display: grid; gap: 8px; }
+.feedback-panel label { display: grid; gap: 4px; font-weight: 600; }
+.feedback-panel textarea {
+  width: 100%;
+  padding: 8px 11px;
+  font: 400 16px var(--sans);
+  color: var(--ink);
+  background: var(--parchment-0);
+  border: 1.5px solid var(--parchment-edge);
+  border-radius: 9px;
+  resize: vertical;
+}
+.feedback-panel textarea:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }

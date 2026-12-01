@@ -10,6 +10,7 @@ import { PrivacyPage, TermsPage } from './components/LegalPages';
 import { AccountPage } from './components/AccountPage';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { AnnouncementBanner } from './components/AnnouncementBanner';
+import { FeedbackButton } from './components/FeedbackButton';
 import { redactUrl } from './support';
 import { linkTo, parseRoute, usePath } from './router';
 
@@ -74,6 +75,8 @@ export function App() {
         <a href="https://github.com/schniebly-scott/Bugshop" target="_blank" rel="noopener noreferrer">Source code</a>
       </footer>
       <EdgeBugs />
+      {/* Not on play screens, where it could cover game controls on small screens. */}
+      {!['game', 'bot', 'hotseat'].includes(route.page) && <FeedbackButton />}
       {/* Page-view analytics, production only (the dev build would load a debug script
           from another origin). Room ids are stripped before anything is sent. */}
       {import.meta.env.PROD && <Analytics beforeSend={event => ({ ...event, url: redactUrl(event.url) })} />}

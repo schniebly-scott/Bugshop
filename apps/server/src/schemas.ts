@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Action, ShopRole } from '@bugshop/rules';
-import { type CreateOptions, type ProfileRequest, HANDLE_PATTERN, SETTINGS_OPTIONS } from '@bugshop/protocol';
+import { type CreateOptions, type FeedbackRequest, type ProfileRequest, FEEDBACK_MAX_LENGTH, HANDLE_PATTERN, SETTINGS_OPTIONS } from '@bugshop/protocol';
 
 // Strict schemas: unknown keys are rejected, strings are length-bounded.
 // Colyseus disconnects any client whose message fails validation.
@@ -40,3 +40,8 @@ export const EmptySchema = z.undefined().or(z.null()).or(z.strictObject({}));
 export const ProfileSchema = z.strictObject({
   handle: z.string().max(16).regex(HANDLE_PATTERN),
 }) satisfies z.ZodType<ProfileRequest>;
+
+/** POST /api/feedback: free text, stored for the maintainer only. */
+export const FeedbackSchema = z.strictObject({
+  message: z.string().trim().min(1).max(FEEDBACK_MAX_LENGTH),
+}) satisfies z.ZodType<FeedbackRequest>;

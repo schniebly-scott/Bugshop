@@ -80,6 +80,11 @@ describe('deleting an account', () => {
     expect(listed.players.map(p => p.name).sort()).toEqual(['Moth', 'Wasp']);
     const mothId = userIdOf(moth.email);
     const waspId = userIdOf(wasp.email);
+    for (const account of [moth, wasp]) {
+      const sent = await postJson(`${ENDPOINT}${ApiPath.feedback}`, { message: 'More bugs please' }, { Cookie: account.cookie });
+      expect(sent.status).toBe(200);
+    }
+    expect(query('SELECT * FROM feedback WHERE user_id = ?', mothId)).toHaveLength(1);
     expect(query('SELECT * FROM game_result WHERE white_id = ? OR black_id = ?', mothId, mothId)).toHaveLength(1);
 
     // Wrong password: refused, nothing deleted.
@@ -109,6 +114,8 @@ describe('deleting an account', () => {
     expect(query('SELECT * FROM user WHERE id = ?', mothId)).toHaveLength(0);
     expect(query('SELECT * FROM player WHERE user_id = ?', mothId)).toHaveLength(0);
     expect(query('SELECT * FROM game_result WHERE white_id = ? OR black_id = ?', mothId, mothId)).toHaveLength(0);
+    expect(query('SELECT * FROM feedback WHERE user_id = ?', mothId)).toHaveLength(0);
+    expect(query('SELECT * FROM feedback WHERE user_id = ?', waspId)).toHaveLength(1);
 
     // The opponent keeps their history and record; the game now shows a deleted player.
     const [game] = query('SELECT white_id, black_id FROM game_result');

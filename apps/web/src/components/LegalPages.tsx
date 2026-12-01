@@ -3,7 +3,7 @@ import { linkTo } from '../router';
 
 /** Public contact for privacy requests and questions. */
 export const CONTACT_EMAIL = 'support@bugshopchess.com';
-const LAST_UPDATED = '20 November 2026';
+const LAST_UPDATED = '1 December 2026';
 
 const Mail = () => <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 const Internal = ({ to, children }: { to: string; children: ReactNode }) => (
@@ -51,6 +51,10 @@ export function PrivacyPage() {
         <li>
           <strong>Results of online games:</strong> who played, who won and how the game ended, whether it was a public or
           private game, each player's rating before and after, and when it finished. We do not keep the moves.
+        </li>
+        <li>
+          <strong>Feedback:</strong> if you use the Feedback button, the message you write, which account sent it, and
+          when. Only the maintainer reads it.
         </li>
         <li>
           <strong>Sign-in sessions:</strong> when you sign in we create a session: a random code stored in a cookie on your
@@ -133,7 +137,7 @@ export function PrivacyPage() {
 
       <h3>5. How long we keep it</h3>
       <ul>
-        <li>Account, player profile and ratings: until you delete your account.</li>
+        <li>Account, player profile, ratings and feedback you sent: until you delete your account.</li>
         <li>Sessions: until you sign out or they expire. Email links: until used or expired.</li>
         <li>Server logs: rotated as they fill, normally a few days.</li>
         <li>Backups: the database is backed up daily and each backup is deleted after 14 days.</li>

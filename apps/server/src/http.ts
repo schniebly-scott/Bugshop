@@ -12,7 +12,7 @@ import type { AnnouncementSource } from './announcement.ts';
 import type { Auth } from './auth.ts';
 import type { PlayerRow, PlayerStore } from './db.ts';
 import { RateLimiter } from './rateLimit.ts';
-import { ProfileSchema } from './schemas.ts';
+import { FeedbackSchema, ProfileSchema } from './schemas.ts';
 import { serverNow } from './serverClock.ts';
 
 export interface Accounts {
@@ -43,6 +43,7 @@ export const createAccountRoutes = (
 ) => {
   const { auth, players } = accounts;
   const profileLimiter = new RateLimiter(20, 60_000);
+  const feedbackLimiter = new RateLimiter(5, 60 * 60_000);
 
   return createRouter({
     // Better Auth reads the raw request itself, so the body must stay unread here.
@@ -98,6 +99,30 @@ export const createAccountRoutes = (
         const res = players.create(user.id, parsed.data.handle, serverNow());
         if (!res.ok) return fail(res.error, 409);
         return json({ email: user.email, player: record(res.player) } satisfies AccountInfo);
+      },
+    ),
+
+    feedback: createEndpoint(
+      ApiPath.feedback,
+      { method: 'POST', disableBody: true, requireRequest: true },
+      async ctx => {
+        const { request } = ctx;
+        if (!originOk(request.headers.get('origin'))) return json({ error: 'forbidden' }, 403);
+        const user = await auth.userFor(request.headers);
+        if (!user) return json({ error: 'signed-out' }, 401);
+        if (!feedbackLimiter.take(user.id)) return json({ error: 'slow-down' }, 429);
+        const raw = await request.text().catch(() => '');
+        if (raw.length > 16_384) return json({ error: 'invalid' }, 400);
+        let body: unknown;
+        try {
+          body = JSON.parse(raw);
+        } catch {
+          return json({ error: 'invalid' }, 400);
+        }
+        const parsed = FeedbackSchema.safeParse(body);
+        if (!parsed.success) return json({ error: 'invalid' }, 400);
+        players.addFeedback(user.id, parsed.data.message, serverNow());
+        return json({ ok: true });
       },
     ),
   });
