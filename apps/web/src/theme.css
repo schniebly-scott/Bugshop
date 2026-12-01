@@ -409,6 +409,9 @@ button.armed { color: #fff; background: var(--danger); border-color: #7c2c1c; bo
 .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; }
 /* As tall as the logo sign, so the account chip lines up with it (the Discord button hangs below). */
 .header-row { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; min-height: 42px; }
+/* Signed out on the home page the row is empty: drop it so the Discord button moves up, centred on the logo. */
+.header-row:empty { display: none; }
+.header-row:empty + .discord-button { margin-top: 5px; }
 .discord-button { min-height: 32px; padding: 4px 12px; font-size: 0.88rem; color: #fff; background: #5865f2; border-color: #3c45a5; }
 .discord-icon { width: 1.25em; height: 1em; }
 .account-chip {
